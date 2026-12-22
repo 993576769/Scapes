@@ -1,17 +1,18 @@
 import SwiftUI
 import ServiceManagement
 
-@main
 struct ScapesApp: App {
     @NSApplicationDelegateAdaptor(Updates.self) private var updates
     @State private var library = Library()
     @AppStorage("appearance") private var appearance = Appearance.system
 
     var body: some Scene {
-        MenuBarExtra("Scapes", systemImage: "mountain.2") {
+        MenuBarExtra {
             Panel(library: library)
                 .environmentObject(updates)
                 .preferredColorScheme(appearance.scheme)
+        } label: {
+            Image(nsImage: Viewfinder.icon).accessibilityLabel("Scapes")
         }
         .menuBarExtraStyle(.window)
     }
@@ -30,6 +31,9 @@ enum Appearance: String, CaseIterable {
 }
 
 struct Panel: View {
+    @Environment(\.displayScale) private var displayScale
+    private let width: CGFloat = 388
+    private let height: CGFloat = 342
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let library: Library
 
@@ -48,7 +52,7 @@ struct Panel: View {
                         }
                 }
             }
-            .frame(minHeight: 342)
+            .frame(minHeight: height)
             .background { backdrop }
             if let error = library.error {
                 Label(error, systemImage: "exclamationmark.circle")
@@ -60,7 +64,7 @@ struct Panel: View {
             }
         }
         .font(.callout)
-        .frame(width: 388)
+        .frame(width: width)
         .background(.background)
     }
 
@@ -68,31 +72,19 @@ struct Panel: View {
         Color(red: 0.07, green: 0.23, blue: 0.24)
             .overlay {
                 if let photo = library.photo {
-                    AsyncImage(url: photo.urls.small) { phase in
+                    let url = photo.preview(width: Int(ceil(width * displayScale)),
+                                            height: Int(ceil(height * displayScale)))
+                    AsyncImage(url: url, scale: displayScale) { phase in
                         switch phase {
                         case .success(let image):
-                            let photo = image.resizable().scaledToFill()
-                            photo.overlay {
-                                if !reduceTransparency {
-                                    // Reuse the decoded preview so the glass keeps the photo’s colors.
-                                    photo.blur(radius: library.editing ? 22 : 12, opaque: true)
-                                        .mask(alignment: .bottom) {
-                                            if library.editing {
-                                                Rectangle()
-                                            } else {
-                                                LinearGradient(colors: [.clear, .black, .black],
-                                                               startPoint: .top, endPoint: .bottom)
-                                                    .frame(height: 86)
-                                            }
-                                        }
-                                }
-                            }
+                            image.resizable().interpolation(.high).scaledToFill()
+                                .blur(radius: library.editing && !reduceTransparency ? 22 : 0, opaque: true)
                         case .failure: Label("预览加载失败", systemImage: "photo")
                         default: ProgressView()
                         }
                     }.id(photo.id)
                 } else if !library.busy {
-                    Image(systemName: "mountain.2").font(.largeTitle)
+                    Image(nsImage: Viewfinder.icon)
                 }
             }
             .foregroundStyle(.white)
@@ -176,19 +168,17 @@ struct Gallery: View {
         }
         .background {
             LinearGradient(stops: [
-                .init(color: .black.opacity(0.5), location: 0),
+                .init(color: .black.opacity(0.14), location: 0),
                 .init(color: .clear, location: 0.35),
-                .init(color: .black.opacity(0.7), location: 0.78),
+                .init(color: .black.opacity(0.55), location: 0.78),
                 .init(color: .clear, location: 1)
             ], startPoint: .top, endPoint: .bottom)
         }
     }
 
     private var details: some View {
-        VStack(alignment: .leading, spacing: 5) {
+        VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
-                Image(systemName: "mountain.2.fill")
-                Text("Scapes").font(.system(size: 14, weight: .semibold, design: .rounded))
                 Spacer()
                 if library.busy { ProgressView().controlSize(.small) }
                 Menu {
@@ -212,16 +202,18 @@ struct Gallery: View {
             }
             Spacer()
             if let photo = library.photo {
-                if let caption = photo.location?.name ?? photo.description {
-                    Text(caption).font(.system(size: 24, weight: .semibold, design: .rounded))
-                        .lineLimit(2)
+                if let caption = photo.caption {
+                    Text(caption)
+                        .font(.system(size: 13, weight: .medium))
+                        .lineLimit(1).opacity(0.94)
+                        .help(photo.location?.name ?? caption)
                 }
-                HStack(spacing: 7) {
+                HStack(spacing: 4) {
                     Link(photo.user.name, destination: photo.user.links.html).lineLimit(1)
-                    Text("/").opacity(0.6)
+                    Text("·")
                     Link("Unsplash", destination: photo.links.html)
                 }
-                .buttonStyle(.plain).font(.system(size: 12, weight: .medium))
+                .buttonStyle(.plain).font(.system(size: 11)).opacity(0.8)
             }
         }
         .shadow(color: .black.opacity(0.45), radius: 3, y: 1)

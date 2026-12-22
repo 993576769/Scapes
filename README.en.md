@@ -16,7 +16,7 @@
 
 ## Choose a wallpaper
 
-Click the mountain icon in the menu bar to see a landscape photo. Release builds include the Unsplash access key. The app interface is in Simplified Chinese.
+Click the viewfinder icon in the menu bar to see a landscape photo. Release builds include the Unsplash access key. The app interface is in Simplified Chinese.
 
 <p align="center">
   <img src="docs/images/preview.png" width="47%" alt="Lake Braies in the light panel">
@@ -45,7 +45,7 @@ brew install --cask 993576769/tap/scapes
 
 1. Choose one ZIP from the [latest release](https://github.com/993576769/Scapes/releases/latest). Pick `arm64` for Apple Silicon, `x86_64` for Intel, or `universal` if unsure.
 2. Unzip it, drag `Scapes.app` to Applications and open it.
-3. Look for the mountain icon in the menu bar. Scapes has no Dock icon.
+3. Look for the viewfinder icon in the menu bar. Scapes has no Dock icon.
 
 > The app is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch.
 

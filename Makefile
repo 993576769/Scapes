@@ -47,3 +47,10 @@ release: universal
 appcast:
 	bash Scripts/appcast.sh
 	swift Tests/VerifyAppcast.swift
+
+.PHONY: icons
+icons:
+	mkdir -p .build
+	swiftc Sources/Scapes/Viewfinder.swift Scripts/Icons.swift -o .build/icons
+	.build/icons
+	iconutil -c icns .build/Scapes.iconset -o Resources/Scapes.icns

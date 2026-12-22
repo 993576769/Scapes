@@ -18,7 +18,7 @@
 
 ## 选一张壁纸
 
-点击菜单栏的山形图标，Scapes 会加载一张横向照片。发布版无需填写 API Key。
+点击菜单栏的取景器图标，Scapes 会加载一张横向照片。发布版无需填写 API Key。
 
 <p align="center">
   <img src="docs/images/preview.png" width="47%" alt="浅色模式下预览布莱埃斯湖">
@@ -47,7 +47,7 @@ brew install --cask 993576769/tap/scapes
 
 1. 在 [GitHub Releases](https://github.com/993576769/Scapes/releases/latest) 选择一个 ZIP 包。Apple 芯片选 `arm64`，Intel 芯片选 `x86_64`，不确定时选 `universal`。
 2. 解压后，将 `Scapes.app` 拖入「应用程序」文件夹并打开。
-3. 在屏幕顶部的菜单栏找到山形图标。Scapes 不在程序坞显示图标。
+3. 在屏幕顶部的菜单栏找到取景器图标。Scapes 不在程序坞显示图标。
 
 > 当前构建使用临时签名，未经 Apple 公证。macOS 首次打开时可能会拦截应用。
 

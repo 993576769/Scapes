@@ -19,7 +19,7 @@ final class FixtureProtocol: URLProtocol {
 @main
 struct Checks {
     static let fixture = """
-        {"id":"a_b-1","user":{"name":"Alex","links":{"html":"https://unsplash.com/@alex"}},
+        {"id":"a_b-1","location":{"name":"Kronplatz, Mareo, Autonomous Province of Bolzano"},"user":{"name":"Alex","links":{"html":"https://unsplash.com/@alex"}},
         "links":{"html":"https://unsplash.com/photos/a_b-1"},
         "urls":{"small":"https://images.unsplash.com/small","raw":"https://images.unsplash.com/raw?ixid=abc&auto=format&fm=png"}}
         """
@@ -34,6 +34,9 @@ struct Checks {
             fatalError("Expected authentication failure")
         } catch is Failure {}
         let photo = try await Unsplash(key: "test", session: session).random()
+        precondition(photo.caption == "Kronplatz")
+        let retina = photo.preview(width: 776, height: 684)
+        precondition(retina.query == "ixid=abc&w=776&h=684&fit=crop&fm=jpg&q=90")
         precondition(photo.filename == "Scapes-a_b-1.jpg")
         precondition(photo.original.query == "ixid=abc&fm=jpg")
         let folder = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)

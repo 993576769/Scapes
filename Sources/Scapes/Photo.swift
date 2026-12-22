@@ -11,7 +11,6 @@ struct Photo: Decodable {
         let links: Links
     }
     struct Images: Decodable {
-        let small: URL
         let raw: URL
     }
     struct Location: Decodable { let name: String? }
@@ -26,6 +25,29 @@ struct Photo: Decodable {
     var filename: String {
         let safe = id.filter { $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }
         return "Scapes-\(safe).jpg"
+    }
+
+    var caption: String? {
+        let value = location?.name?.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let value, !value.isEmpty {
+            return value.components(separatedBy: CharacterSet(charactersIn: ",，")).first
+        }
+        return description
+    }
+
+    func preview(width: Int, height: Int) -> URL {
+        guard var parts = URLComponents(url: urls.raw, resolvingAgainstBaseURL: false) else { return urls.raw }
+        let sizing = ["w", "h", "q", "fit", "crop", "dpr", "fm", "auto"]
+        var query = (parts.queryItems ?? []).filter { !sizing.contains($0.name) }
+        query += [
+            URLQueryItem(name: "w", value: String(width)),
+            URLQueryItem(name: "h", value: String(height)),
+            URLQueryItem(name: "fit", value: "crop"),
+            URLQueryItem(name: "fm", value: "jpg"),
+            URLQueryItem(name: "q", value: "90")
+        ]
+        parts.queryItems = query
+        return parts.url ?? urls.raw
     }
 
     var original: URL {
