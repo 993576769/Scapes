@@ -108,7 +108,7 @@ Run `make run` to build and open the app. For Xcode, open [Package.swift](Packag
 2. Increment both `CFBundleShortVersionString` and `CFBundleVersion` in [Resources/Info.plist](Resources/Info.plist). Add bilingual notes to `ReleaseNotes/<version>.html`.
 3. Push to the `release` branch. The [Release Scapes workflow](.github/workflows/release.yml) creates the matching tag and publishes a public release. You can also push a matching version tag or run the workflow manually.
 
-The dedicated [Sparkle](https://sparkle-project.org/documentation/) signing key lives in the publisher’s macOS Keychain and the `SPARKLE_PRIVATE_KEY` Actions secret. Only the public key ships in `SUPublicEDKey`. Locally, run `make release` followed by `make appcast` to sign and verify with the `top.lazegull.scapes.sparkle` Keychain account. Back up the key securely. Independently distributed forks must replace the keys, bundle ID, feed and download URLs.
+GitHub Actions signs [Sparkle](https://sparkle-project.org/documentation/) updates using the `SPARKLE_PRIVATE_KEY` Actions secret and verifies both the archive and the feed. Only the public key ships in `SUPublicEDKey`. Run `make release` locally to build test archives without Keychain access. Back up the key securely. Independently distributed forks must replace the keys, bundle ID, feed and download URLs.
 
 Attach the signed `appcast.xml` to every stable release. Clients fetch it from the latest release. The optional `HOMEBREW_TAP_TOKEN` needs Contents read/write access only to `993576769/homebrew-tap`. Without it, run `bash Scripts/update-tap.sh` locally with the exact published ZIPs after release.
 

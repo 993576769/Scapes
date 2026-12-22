@@ -110,7 +110,7 @@ UNSPLASH_ACCESS_KEY=your_access_key
 2. 在 [Resources/Info.plist](Resources/Info.plist) 中同时递增版本号 `CFBundleShortVersionString` 和构建号 `CFBundleVersion`，添加 `ReleaseNotes/<版本号>.html` 中英文更新说明。
 3. 提交并推送到 `release` 分支。[Release Scapes 工作流](.github/workflows/release.yml) 会创建对应标签（如 `v0.1.3`）并公开发布。也可推送与版本号匹配的标签，或在 Actions 中手动运行工作流。
 
-[Sparkle](https://sparkle-project.org/documentation/) 的专用更新私钥保存在发布者的 macOS 钥匙串和 Actions Secret `SPARKLE_PRIVATE_KEY` 中。应用内只包含对应的公钥 `SUPublicEDKey`。本地可在 `make release` 后执行 `make appcast`，使用钥匙串账户 `top.lazegull.scapes.sparkle` 签名并校验。请妥善备份密钥。独立分发的 fork 需要换用自己的密钥、应用标识、更新源和下载地址。
+仅由 GitHub Actions 签发 [Sparkle](https://sparkle-project.org/documentation/) 更新。发布流程从 Actions Secret `SPARKLE_PRIVATE_KEY` 读取私钥，签名并校验更新包和更新清单。应用内只包含对应的公钥 `SUPublicEDKey`。本地执行 `make release` 可生成测试包，无需访问钥匙串。请妥善备份密钥。独立分发的 fork 需要换用自己的密钥、应用标识、更新源和下载地址。
 
 每次正式发布都要附带已签名的 `appcast.xml`，客户端从最新 Release 读取它。可选的 `HOMEBREW_TAP_TOKEN` 只需对 `993576769/homebrew-tap` 有 Contents 读写权限。未配置时，发布后在本地使用同一批已发布的 ZIP 执行 `bash Scripts/update-tap.sh`。
 
