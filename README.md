@@ -1,36 +1,96 @@
-# Scapes
+<p align="center"><strong>简体中文</strong> · <a href="README.en.md">English</a></p>
 
-macOS 14 及以上的原生菜单栏壁纸应用，使用 SwiftUI、AppKit 和 Swift Package Manager，无第三方依赖。
+<p align="center">
+  <img src="docs/images/scapes.svg" width="100%" alt="Scapes · macOS 菜单栏壁纸应用">
+</p>
 
-## 开发与运行
+<p align="center">
+  <strong>在菜单栏里挑一张 Unsplash 照片，或让桌面每隔一段时间换个风景。</strong>
+</p>
 
-安装 Apple Command Line Tools（Swift 5.10 或更新版本），在本地未跟踪的 .env 文件中设置 `UNSPLASH_ACCESS_KEY`，然后在项目根目录执行 `make run`。也可以在 Xcode 中打开 `Package.swift`，正式测试登录项时请使用打包后的应用。
+<p align="center">
+  macOS 14+　 · 　Apple Silicon 与 Intel　 · 　SwiftUI + AppKit
+</p>
+
+<p align="center">
+  <a href="#安装">安装</a>　 · 　<a href="#自动更换壁纸">外观与轮换</a>　 · 　<a href="#开发与发布">开发与发布</a>
+</p>
+
+## 选一张壁纸
+
+点击菜单栏的山形图标，Scapes 会加载一张横向照片。发布版无需填写 API Key。
+
+<p align="center">
+  <img src="docs/images/preview.png" width="47%" alt="浅色模式下预览布莱埃斯湖">
+  <img src="docs/images/preview-dark.png" width="47%" alt="暗色模式下预览布莱埃斯湖">
+  <br>
+  <sub>布莱埃斯湖 · <a href="https://unsplash.com/photos/brown-house-near-body-of-water-zAjdgNXsMeg">Luca Bravo / Unsplash</a></sub>
+</p>
+
+| 想做什么 | 点击 |
+| --- | --- |
+| 再看一张，保留当前桌面 | 随机图标 · **换一张** |
+| 保存原图到「下载」文件夹，保留当前桌面 | 向下箭头 · **下载** |
+| 把预览中的照片用作主屏幕桌面背景 | **设为壁纸** |
+
+## 安装
+
+1. 在 [GitHub Releases](https://github.com/993576769/Scapes/releases/latest) 下载名称以 `macOS-universal.zip` 结尾的通用包。
+2. 解压后，将 `Scapes.app` 拖入「应用程序」文件夹并打开。
+3. 在屏幕顶部的菜单栏找到山形图标。Scapes 不在程序坞显示图标。
+
+> 当前构建使用临时签名，未经 Apple 公证。macOS 首次打开时可能会拦截应用。
+
+## 自动更换壁纸
+
+点击右上角的 **··· → 设置**。外观默认跟随系统，也可切换为浅色或暗色。
+
+在「自动更换壁纸」中输入秒数并保存。填 `1800` 表示每半小时换一次，填 `3600` 表示每小时换一次。默认值 `0` 关闭轮换。
+
+<p align="center">
+  <img src="docs/images/settings-light.png" width="47%" alt="浅色设置面板">
+  <img src="docs/images/settings.png" width="47%" alt="暗色设置面板">
+</p>
+
+轮换只在 Scapes 运行时生效。建议间隔至少半小时，以减少 Unsplash API 请求。开启「登录时启动」后，每次登录 Mac 都会自动启动 Scapes。
+
+<details>
+<summary>壁纸存在哪里？</summary>
+
+Scapes 将桌面壁纸保存在 `~/Library/Application Support/Scapes/Wallpapers`，保留最近 10 张及当前连接的显示器正在使用的壁纸。手动下载到「下载」文件夹的照片不会被清理。
+
+</details>
+
+## 开发与发布
+
+<details>
+<summary><strong>从源码运行</strong> · Swift 5.10 或更新版本</summary>
+
+安装 Apple Command Line Tools，在项目根目录创建未跟踪的 `.env` 文件，填入 [Unsplash Access Key](https://unsplash.com/developers)。
+
+```dotenv
+UNSPLASH_ACCESS_KEY=your_access_key
+```
+
+执行 `make run` 打包并打开应用。也可以在 Xcode 中打开 [Package.swift](Package.swift)，在运行方案的环境变量中设置同名变量。测试登录项时请使用打包后的应用。
 
 | 命令 | 用途 |
 | --- | --- |
 | `make check` | 离线检查照片解析、文件保存和轮换设置 |
-| `make app` | 生成当前架构的 `.build/Scapes.app` |
-| `make run` | 打包并打开应用 |
-| `make zip` | 生成当前架构的压缩包 |
-| `make universal` | 生成 Intel 和 Apple Silicon 通用包 |
+| `make app` | 构建当前架构的 `.build/Scapes.app` |
+| `make run` | 构建并启动应用 |
+| `make zip` | 打包当前架构的应用 |
+| `make universal` | 构建并校验兼容 Apple Silicon 和 Intel 的通用包 |
 
-本地构建使用临时签名。发布给其他用户前需另行处理 Developer ID 签名和公证。
+</details>
 
-## 使用
+<details>
+<summary><strong>自动发布</strong> · GitHub Actions</summary>
 
-1. 在菜单栏点击山形图标。发布版直接加载照片，无需用户配置密钥。
-2. “换一张”仅更新预览。“下载”保存到下载文件夹。“设为壁纸”更新当前主屏幕的桌面。
-3. 轮换间隔以秒为单位，默认 0 表示关闭。开启后仅在应用运行时生效，建议至少间隔 1800 秒以减少 API 用量。
-4. 如需登录时启动，先把应用复制到“应用程序”文件夹，再从该位置启动并开启登录项。
+1. 在仓库的 Actions Secrets 中设置 `UNSPLASH_ACCESS_KEY`。构建时会将它写入应用资源，缺失时构建失败。**客户端可以读取这个值，切勿填入 Unsplash Secret Key。** 更换 Access Key 后需要重新发布。
+2. 更新 [Resources/Info.plist](Resources/Info.plist) 中的 `CFBundleShortVersionString`，例如 `0.1.0`。每个新版本都需要更新版本号。
+3. 提交并推送到 `release` 分支。[Release Scapes 工作流](.github/workflows/release.yml) 会创建对应标签（如 `v0.1.0`）并公开发布。也可推送与版本号匹配的标签，或在 Actions 中手动运行工作流。
 
-壁纸文件位于 `~/Library/Application Support/Scapes/Wallpapers`，保留最近 10 张和当前连接的显示器正在使用的壁纸。下载文件夹中的照片不参与清理。
+工作流使用内置的 `GITHUB_TOKEN`，需要仓库内容写入权限。离线测试、双架构编译、签名及压缩包校验通过后，工作流生成发布说明，上传通用 ZIP 包和 SHA-256 校验文件。相同提交已有正式发布时会跳过，版本标签指向其他提交时会停止。
 
-## 自动发布
-
-在仓库 Actions Secrets 中设置 `UNSPLASH_ACCESS_KEY`。构建时会把 Access Key 写入应用资源并签名，缺失时构建失败。该值可从客户端读取，切勿填入 Unsplash Secret Key。更换 Access Key 后需要重新发布。
-
-在 `Resources/Info.plist` 中更新 `CFBundleShortVersionString`（例如 `0.1.0`），提交并推送到 `release` 分支。GitHub Actions 将为本次提交创建对应的 `v0.1.0` 标签并直接发布 GitHub Release。后续每个新版本都需更新版本号。
-
-也可以推送与应用版本一致的 `v主版本.次版本.修订号` 标签，或在 Actions 中手动运行 Release Scapes。以上操作都会公开发布。相同提交已有正式发布时会跳过，版本标签指向其他提交时会停止，避免覆盖旧版本。
-
-流程使用仓库内置的 `GITHUB_TOKEN`，需要允许 Actions 写入仓库内容。离线测试、双架构编译、签名检查和压缩包校验通过后，流程自动生成发布说明，附上通用 ZIP 包及 SHA-256 校验文件。发布包使用临时签名，未经 Apple 公证。
+</details>
