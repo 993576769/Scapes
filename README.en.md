@@ -18,6 +18,8 @@
 
 Click the viewfinder icon in the menu bar to see a landscape photo. Release builds include the Unsplash access key. The app interface is in Simplified Chinese.
 
+The preview matches the aspect ratio of the display it opens on. If the image fails to load, Scapes retries twice. Click **重新加载** (Reload) or reopen the panel to try the same photo again.
+
 <p align="center">
   <img src="docs/images/preview.png" width="47%" alt="Lake Braies in the light panel">
   <img src="docs/images/preview-dark.png" width="47%" alt="Lake Braies in the dark panel">

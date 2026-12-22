@@ -20,6 +20,8 @@
 
 点击菜单栏的取景器图标，Scapes 会加载一张横向照片。发布版无需填写 API Key。
 
+预览窗口会匹配所在屏幕的宽高比。图片加载失败时，Scapes 会自动重试两次。如果仍未显示，点击「重新加载」或重新打开窗口即可重试同一张照片。
+
 <p align="center">
   <img src="docs/images/preview.png" width="47%" alt="浅色模式下预览布莱埃斯湖">
   <img src="docs/images/preview-dark.png" width="47%" alt="暗色模式下预览布莱埃斯湖">

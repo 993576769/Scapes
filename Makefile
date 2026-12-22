@@ -25,7 +25,7 @@ run: app
 
 check:
 	mkdir -p .build
-	swiftc -target $(ARCH)-apple-macosx14.0 Sources/Scapes/Photo.swift Sources/Scapes/Preferences.swift Sources/Scapes/Wallpaper.swift Tests/Checks.swift -o .build/checks
+	swiftc -target $(ARCH)-apple-macosx14.0 Sources/Scapes/Photo.swift Sources/Scapes/PreviewLoader.swift Sources/Scapes/Preferences.swift Sources/Scapes/Wallpaper.swift Tests/Checks.swift -o .build/checks
 	.build/checks
 
 zip: app

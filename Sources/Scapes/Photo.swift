@@ -12,6 +12,7 @@ struct Photo: Decodable {
     }
     struct Images: Decodable {
         let raw: URL
+        let regular: URL?
     }
     struct Location: Decodable { let name: String? }
 

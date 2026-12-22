@@ -32,66 +32,106 @@ enum Appearance: String, CaseIterable {
 
 struct Panel: View {
     @Environment(\.displayScale) private var displayScale
-    private let width: CGFloat = 388
-    private let height: CGFloat = 342
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    @State private var screenSize = NSScreen.main?.frame.size ?? .zero
     let library: Library
 
+    private var size: CGSize { PreviewRequest.panelSize(screen: screenSize) }
+    private var request: PreviewRequest? {
+        library.photo.map { PreviewRequest(photo: $0, size: size, scale: displayScale) }
+    }
+
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                if library.editing {
+        Group {
+            if library.editing {
+                VStack {
                     PreferencesView(library: library)
-                        .padding(5)
-                        .modifier(FrostedSurface(settings: true))
-                        .padding(13)
-                } else {
-                    Gallery(library: library)
-                        .onAppear {
-                            if library.photo == nil && library.error == nil { library.run(.preview) }
-                        }
+                    if let error = library.error {
+                        Text(error).foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-            }
-            .frame(minHeight: height)
-            .background { backdrop }
-            if let error = library.error {
-                Label(error, systemImage: "exclamationmark.circle")
-                    .foregroundStyle(.red).fixedSize(horizontal: false, vertical: true)
-                    .padding(12)
-            } else if let notice = library.notice, !library.editing {
-                Label(notice, systemImage: "checkmark.circle")
-                    .foregroundStyle(.secondary).padding(12)
+                .padding(5)
+                .modifier(FrostedSurface(settings: true))
+                .padding(13)
+                .frame(width: max(360, size.width))
+            } else {
+                Gallery(library: library)
+                    .frame(width: size.width, height: size.height)
+                    .overlay(alignment: .topLeading) { status }
+                    .onAppear { reloadIfNeeded() }
             }
         }
         .font(.callout)
-        .frame(width: width)
-        .background(.background)
+        .background { backdrop }
+        .background {
+            PanelScreen { screen, opened in
+                if let screen { screenSize = screen.frame.size }
+                if opened && !library.editing { reloadIfNeeded() }
+            }
+        }
+        .onChange(of: request) { _, new in
+            if let new { library.preview.load(new) }
+        }
+    }
+
+    private func reloadIfNeeded() {
+        if let request {
+            library.preview.load(request)
+        } else if !library.busy {
+            library.run(.preview)
+        }
+    }
+
+    @ViewBuilder private var status: some View {
+        if let error = library.error {
+            Label(error, systemImage: "exclamationmark.circle")
+                .lineLimit(2).help(error).padding(9).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 10))
+                .padding(.trailing, 62).padding(12)
+        } else if let notice = library.notice {
+            Label(notice, systemImage: "checkmark.circle")
+                .padding(9).background(.regularMaterial, in: Capsule()).padding(12)
+        }
     }
 
     private var backdrop: some View {
         Color(red: 0.07, green: 0.23, blue: 0.24)
             .overlay {
-                if let photo = library.photo {
-                    let url = photo.preview(width: Int(ceil(width * displayScale)),
-                                            height: Int(ceil(height * displayScale)))
-                    AsyncImage(url: url, scale: displayScale) { phase in
-                        switch phase {
-                        case .success(let image):
-                            image.resizable().interpolation(.high).scaledToFill()
-                                .blur(radius: library.editing && !reduceTransparency ? 22 : 0, opaque: true)
-                        case .failure: Label("预览加载失败", systemImage: "photo")
-                        default: ProgressView()
-                        }
-                    }.id(photo.id)
-                } else if !library.busy {
-                    Image(nsImage: Viewfinder.icon)
+                if let image = library.preview.image {
+                    Image(nsImage: image).resizable().interpolation(.high).scaledToFill()
+                        .blur(radius: library.editing && !reduceTransparency ? 22 : 0, opaque: true)
                 }
             }
-            .foregroundStyle(.white)
-            .tint(.white)
             .clipped()
-            .accessibilityHidden(library.editing)
+            .accessibilityHidden(true)
     }
+}
+
+// Track this panel's screen, not the display of another app or a Sparkle window.
+private struct PanelScreen: NSViewRepresentable {
+    let update: (NSScreen?, Bool) -> Void
+
+    final class Observer: NSView {
+        var update: ((NSScreen?, Bool) -> Void)?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            let center = NotificationCenter.default
+            center.removeObserver(self, name: NSWindow.didChangeScreenNotification, object: nil)
+            center.removeObserver(self, name: NSWindow.didBecomeKeyNotification, object: nil)
+            guard let window else { return }
+            for event in [NSWindow.didChangeScreenNotification, NSWindow.didBecomeKeyNotification] {
+                center.addObserver(self, selector: #selector(changed), name: event, object: window)
+            }
+            DispatchQueue.main.async { [weak self] in self?.update?(self?.window?.screen, false) }
+        }
+
+        @objc private func changed(_ note: Notification) {
+            update?(window?.screen, note.name == NSWindow.didBecomeKeyNotification)
+        }
+    }
+
+    func makeNSView(context: Context) -> Observer { Observer() }
+    func updateNSView(_ view: Observer, context: Context) { view.update = update }
 }
 
 private struct FrostedSurface: ViewModifier {
@@ -176,6 +216,14 @@ struct Gallery: View {
         }
     }
 
+    private func retry() {
+        if library.photo != nil {
+            library.preview.retry()
+        } else {
+            library.run(.preview)
+        }
+    }
+
     private var details: some View {
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 6) {
@@ -199,6 +247,14 @@ struct Gallery: View {
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
                 .accessibilityLabel("更多").help("更多")
+            }
+            Spacer()
+            if library.preview.failed || (library.photo == nil && !library.busy) {
+                Button("重新加载", systemImage: "arrow.clockwise", action: retry)
+                    .buttonStyle(.bordered).frame(maxWidth: .infinity)
+                    .help(library.photo == nil ? "重新获取照片" : "预览加载失败，重试当前照片")
+            } else if library.preview.image == nil {
+                ProgressView().controlSize(.small).frame(maxWidth: .infinity)
             }
             Spacer()
             if let photo = library.photo {

@@ -3,6 +3,7 @@ import SwiftUI
 @MainActor @Observable
 final class Library {
     var photo: Photo?
+    let preview = PreviewLoader()
     var busy = false
     var error: String?
     var notice: String?
