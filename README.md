@@ -35,6 +35,16 @@
 
 ## 安装
 
+### Homebrew
+
+通过 [Scapes Tap](https://github.com/993576769/homebrew-tap) 安装，Homebrew 会自动选择对应芯片的安装包。
+
+```sh
+brew install --cask 993576769/tap/scapes
+```
+
+### 手动下载
+
 1. 在 [GitHub Releases](https://github.com/993576769/Scapes/releases/latest) 选择一个 ZIP 包。Apple 芯片选 `arm64`，Intel 芯片选 `x86_64`，不确定时选 `universal`。
 2. 解压后，将 `Scapes.app` 拖入「应用程序」文件夹并打开。
 3. 在屏幕顶部的菜单栏找到山形图标。Scapes 不在程序坞显示图标。

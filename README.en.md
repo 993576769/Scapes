@@ -33,6 +33,16 @@ Click the mountain icon in the menu bar to see a landscape photo. Release builds
 
 ## Install
 
+### Homebrew
+
+Install from the [Scapes tap](https://github.com/993576769/homebrew-tap). Homebrew selects the build for your processor.
+
+```sh
+brew install --cask 993576769/tap/scapes
+```
+
+### Manual download
+
 1. Choose one ZIP from the [latest release](https://github.com/993576769/Scapes/releases/latest). Pick `arm64` for Apple Silicon, `x86_64` for Intel, or `universal` if unsure.
 2. Unzip it, drag `Scapes.app` to Applications and open it.
 3. Look for the mountain icon in the menu bar. Scapes has no Dock icon.
