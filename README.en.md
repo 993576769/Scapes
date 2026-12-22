@@ -49,6 +49,12 @@ brew install --cask 993576769/tap/scapes
 
 > The app is ad hoc signed and has not been notarized by Apple. macOS may block it on first launch.
 
+## In-app updates
+
+Starting with v0.1.3, choose **··· → 检查更新…** to review release notes and decide whether to install. Scapes checks daily unless you turn off **每日检查更新** in Settings. Sparkle verifies the signed feed and universal archive before installation, then relaunches Scapes.
+
+Versions through v0.1.2 need a one-time manual upgrade. For Homebrew installations, prefer `brew update && brew upgrade --cask scapes` to keep the package manager’s records in sync.
+
 ## Appearance and rotation
 
 Open **··· → 设置**. The appearance picker follows the system by default. Select **浅色** for light mode or **暗色** for dark mode.
@@ -97,8 +103,12 @@ Run `make run` to build and open the app. For Xcode, open [Package.swift](Packag
 <summary><strong>Publish a release</strong> · GitHub Actions</summary>
 
 1. Set the repository Actions secret `UNSPLASH_ACCESS_KEY`. Builds fail without it. **The bundled value is readable by users. Never supply the Unsplash Secret Key.** Publish a new build after changing the access key.
-2. Update `CFBundleShortVersionString` in [Resources/Info.plist](Resources/Info.plist) for each new version, for example `0.1.0`.
+2. Increment both `CFBundleShortVersionString` and `CFBundleVersion` in [Resources/Info.plist](Resources/Info.plist). Add bilingual notes to `ReleaseNotes/<version>.html`.
 3. Push to the `release` branch. The [Release Scapes workflow](.github/workflows/release.yml) creates the matching tag and publishes a public release. You can also push a matching version tag or run the workflow manually.
+
+The dedicated [Sparkle](https://sparkle-project.org/documentation/) signing key lives in the publisher’s macOS Keychain and the `SPARKLE_PRIVATE_KEY` Actions secret. Only the public key ships in `SUPublicEDKey`. Locally, run `make release` followed by `make appcast` to sign and verify with the `top.lazegull.scapes.sparkle` Keychain account. Back up the key securely. Independently distributed forks must replace the keys, bundle ID, feed and download URLs.
+
+Attach the signed `appcast.xml` to every stable release. Clients fetch it from the latest release. The optional `HOMEBREW_TAP_TOKEN` needs Contents read/write access only to `993576769/homebrew-tap`. Without it, run `bash Scripts/update-tap.sh` locally with the exact published ZIPs after release.
 
 The workflow needs write access to repository contents through `GITHUB_TOKEN`. It runs offline tests, builds both architectures, checks the signature and archive, then publishes release notes, all three ZIP files and their SHA-256 checksums. It skips existing releases for the same commit and stops if the tag points to another commit.
 

@@ -3,12 +3,14 @@ import ServiceManagement
 
 @main
 struct ScapesApp: App {
+    @NSApplicationDelegateAdaptor(Updates.self) private var updates
     @State private var library = Library()
     @AppStorage("appearance") private var appearance = Appearance.system
 
     var body: some Scene {
         MenuBarExtra("Scapes", systemImage: "mountain.2") {
             Panel(library: library)
+                .environmentObject(updates)
                 .preferredColorScheme(appearance.scheme)
         }
         .menuBarExtraStyle(.window)
@@ -150,6 +152,7 @@ private struct ActionStyle: ButtonStyle {
 }
 
 struct Gallery: View {
+    @EnvironmentObject private var updates: Updates
     let library: Library
 
     var body: some View {
@@ -193,7 +196,10 @@ struct Gallery: View {
                         library.error = nil
                         library.editing = true
                     }.disabled(library.busy)
+                    Button("检查更新…", systemImage: "arrow.triangle.2.circlepath", action: updates.check)
+                        .disabled(!updates.canCheck)
                     Divider()
+                    Text("Scapes \(updates.version)")
                     Button("退出 Scapes", systemImage: "power") { NSApp.terminate(nil) }
                         .keyboardShortcut("q")
                 } label: {
@@ -224,6 +230,7 @@ struct Gallery: View {
 }
 
 struct PreferencesView: View {
+    @EnvironmentObject private var updates: Updates
     let library: Library
     @AppStorage("appearance") private var appearance = Appearance.system
     @State private var seconds = "0"
@@ -262,6 +269,10 @@ struct PreferencesView: View {
             if login == .requiresApproval {
                 Button("在系统设置中允许登录项") { SMAppService.openSystemSettingsLoginItems() }
             }
+            Toggle(isOn: Binding(get: { updates.checksDaily }, set: updates.setDailyChecks)) {
+                Label("每日检查更新", systemImage: "arrow.triangle.2.circlepath")
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }.toggleStyle(.switch)
             Button("保存间隔并返回") {
                 do { try library.configure(seconds: Int(seconds) ?? -1) }
                 catch { library.error = error.localizedDescription }

@@ -10,6 +10,9 @@ codesign --verify --strict --all-architectures "$source_app"
 mkdir -p "$output"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+universal="Scapes-v$version-macOS-universal.zip"
+cp "$output/Scapes-universal.zip" "$output/$universal"
+(cd "$output" && shasum -a 256 "$universal" > "$universal.sha256")
 for arch in arm64 x86_64; do
     app="$work/$arch/Scapes.app"
     binary=Contents/MacOS/Scapes

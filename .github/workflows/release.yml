@@ -61,6 +61,12 @@ jobs:
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
         run: make release
 
+      - name: Sign Sparkle update and bilingual release notes
+        if: steps.version.outputs.tag != ''
+        env:
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+        run: make appcast
+
       - name: Publish GitHub Release
         if: steps.version.outputs.tag != ''
         env:
@@ -69,10 +75,7 @@ jobs:
         shell: bash
         run: |
           cd .build
-          archive="Scapes-$TAG-macOS-universal.zip"
-          mv Scapes-universal.zip "$archive"
-          shasum -a 256 "$archive" > "$archive.sha256"
-          files=()
+          files=(appcast.xml)
           for arch in arm64 x86_64 universal; do
             file="Scapes-$TAG-macOS-$arch.zip"
             shasum -a 256 -c "$file.sha256"
@@ -81,3 +84,14 @@ jobs:
           gh release create "$TAG" "${files[@]}" \
             --target "$GITHUB_SHA" --title "Scapes $TAG" --generate-notes \
             --notes "macOS 14+ · Apple Silicon (arm64) · Intel (x86_64) · Universal · Ad hoc signed, not notarized."
+
+      - name: Sync the personal Homebrew tap
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          if [[ -z "$GH_TOKEN" ]]; then
+            echo "::warning::Set HOMEBREW_TAP_TOKEN for cross-repository updates, or run bash Scripts/update-tap.sh locally."
+            exit 0
+          fi
+          bash Scripts/update-tap.sh

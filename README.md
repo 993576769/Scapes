@@ -51,6 +51,12 @@ brew install --cask 993576769/tap/scapes
 
 > 当前构建使用临时签名，未经 Apple 公证。macOS 首次打开时可能会拦截应用。
 
+## 应用内更新
+
+从 v0.1.3 起，点击 **··· → 检查更新…** 查看新版说明并选择是否安装。默认每天检查一次，可在「设置」关闭「每日检查更新」。Sparkle 会验证更新信息和安装包的签名，安装后重启 Scapes。应用内升级统一使用通用包。
+
+v0.1.2 及更早版本需要先手动升级一次。通过 Homebrew 安装时，建议使用 `brew update && brew upgrade --cask scapes` 保持安装记录一致。
+
 ## 自动更换壁纸
 
 点击右上角的 **··· → 设置**。外观默认跟随系统，也可切换为浅色或暗色。
@@ -99,8 +105,12 @@ UNSPLASH_ACCESS_KEY=your_access_key
 <summary><strong>自动发布</strong> · GitHub Actions</summary>
 
 1. 在仓库的 Actions Secrets 中设置 `UNSPLASH_ACCESS_KEY`。构建时会将它写入应用资源，缺失时构建失败。**客户端可以读取这个值，切勿填入 Unsplash Secret Key。** 更换 Access Key 后需要重新发布。
-2. 更新 [Resources/Info.plist](Resources/Info.plist) 中的 `CFBundleShortVersionString`，例如 `0.1.0`。每个新版本都需要更新版本号。
-3. 提交并推送到 `release` 分支。[Release Scapes 工作流](.github/workflows/release.yml) 会创建对应标签（如 `v0.1.0`）并公开发布。也可推送与版本号匹配的标签，或在 Actions 中手动运行工作流。
+2. 在 [Resources/Info.plist](Resources/Info.plist) 中同时递增版本号 `CFBundleShortVersionString` 和构建号 `CFBundleVersion`，添加 `ReleaseNotes/<版本号>.html` 中英文更新说明。
+3. 提交并推送到 `release` 分支。[Release Scapes 工作流](.github/workflows/release.yml) 会创建对应标签（如 `v0.1.3`）并公开发布。也可推送与版本号匹配的标签，或在 Actions 中手动运行工作流。
+
+[Sparkle](https://sparkle-project.org/documentation/) 的专用更新私钥保存在发布者的 macOS 钥匙串和 Actions Secret `SPARKLE_PRIVATE_KEY` 中。应用内只包含对应的公钥 `SUPublicEDKey`。本地可在 `make release` 后执行 `make appcast`，使用钥匙串账户 `top.lazegull.scapes.sparkle` 签名并校验。请妥善备份密钥。独立分发的 fork 需要换用自己的密钥、应用标识、更新源和下载地址。
+
+每次正式发布都要附带已签名的 `appcast.xml`，客户端从最新 Release 读取它。可选的 `HOMEBREW_TAP_TOKEN` 只需对 `993576769/homebrew-tap` 有 Contents 读写权限。未配置时，发布后在本地使用同一批已发布的 ZIP 执行 `bash Scripts/update-tap.sh`。
 
 工作流使用内置的 `GITHUB_TOKEN`，需要仓库内容写入权限。离线测试、双架构编译、签名及压缩包校验通过后，工作流生成发布说明，上传两个分架构包、通用包及各自的 SHA-256 校验文件。相同提交已有正式发布时会跳过，版本标签指向其他提交时会停止。
 
