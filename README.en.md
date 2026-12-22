@@ -33,7 +33,7 @@ Click the mountain icon in the menu bar to see a landscape photo. Release builds
 
 ## Install
 
-1. Download the file ending in `macOS-universal.zip` from the [latest release](https://github.com/993576769/Scapes/releases/latest).
+1. Choose one ZIP from the [latest release](https://github.com/993576769/Scapes/releases/latest). Pick `arm64` for Apple Silicon, `x86_64` for Intel, or `universal` if unsure.
 2. Unzip it, drag `Scapes.app` to Applications and open it.
 3. Look for the mountain icon in the menu bar. Scapes has no Dock icon.
 
@@ -79,6 +79,7 @@ Run `make run` to build and open the app. For Xcode, open [Package.swift](Packag
 | `make run` | Build and launch the app |
 | `make zip` | Archive the host build |
 | `make universal` | Build and verify an Intel and Apple Silicon archive |
+| `make release` | Generate the universal ZIP and both single-architecture ZIPs |
 
 </details>
 
@@ -89,6 +90,6 @@ Run `make run` to build and open the app. For Xcode, open [Package.swift](Packag
 2. Update `CFBundleShortVersionString` in [Resources/Info.plist](Resources/Info.plist) for each new version, for example `0.1.0`.
 3. Push to the `release` branch. The [Release Scapes workflow](.github/workflows/release.yml) creates the matching tag and publishes a public release. You can also push a matching version tag or run the workflow manually.
 
-The workflow needs write access to repository contents through `GITHUB_TOKEN`. It runs offline tests, builds both architectures, checks the signature and archive, then publishes release notes, the universal ZIP and its SHA-256 checksum. It skips existing releases for the same commit and stops if the tag points to another commit.
+The workflow needs write access to repository contents through `GITHUB_TOKEN`. It runs offline tests, builds both architectures, checks the signature and archive, then publishes release notes, all three ZIP files and their SHA-256 checksums. It skips existing releases for the same commit and stops if the tag points to another commit.
 
 </details>

@@ -3,7 +3,7 @@ APP = .build/Scapes.app
 CONFIG ?= release
 ARCH := $(shell uname -m)
 
-.PHONY: bundle app run check zip universal
+.PHONY: bundle app run check zip universal release
 bundle:
 	mkdir -p $(APP)/Contents/MacOS $(APP)/Contents/Resources
 	cp Resources/Info.plist $(APP)/Contents/
@@ -36,3 +36,6 @@ universal: bundle
 	codesign --verify --strict --all-architectures $(APP)
 	ditto -c -k --keepParent $(APP) .build/Scapes-universal.zip
 	unzip -tq .build/Scapes-universal.zip
+
+release: universal
+	bash Scripts/package-release.sh $(APP) .build

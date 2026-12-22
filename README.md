@@ -35,7 +35,7 @@
 
 ## 安装
 
-1. 在 [GitHub Releases](https://github.com/993576769/Scapes/releases/latest) 下载名称以 `macOS-universal.zip` 结尾的通用包。
+1. 在 [GitHub Releases](https://github.com/993576769/Scapes/releases/latest) 选择一个 ZIP 包。Apple 芯片选 `arm64`，Intel 芯片选 `x86_64`，不确定时选 `universal`。
 2. 解压后，将 `Scapes.app` 拖入「应用程序」文件夹并打开。
 3. 在屏幕顶部的菜单栏找到山形图标。Scapes 不在程序坞显示图标。
 
@@ -81,6 +81,7 @@ UNSPLASH_ACCESS_KEY=your_access_key
 | `make run` | 构建并启动应用 |
 | `make zip` | 打包当前架构的应用 |
 | `make universal` | 构建并校验兼容 Apple Silicon 和 Intel 的通用包 |
+| `make release` | 同时生成通用包和两个独立架构的 ZIP 包 |
 
 </details>
 
@@ -91,6 +92,6 @@ UNSPLASH_ACCESS_KEY=your_access_key
 2. 更新 [Resources/Info.plist](Resources/Info.plist) 中的 `CFBundleShortVersionString`，例如 `0.1.0`。每个新版本都需要更新版本号。
 3. 提交并推送到 `release` 分支。[Release Scapes 工作流](.github/workflows/release.yml) 会创建对应标签（如 `v0.1.0`）并公开发布。也可推送与版本号匹配的标签，或在 Actions 中手动运行工作流。
 
-工作流使用内置的 `GITHUB_TOKEN`，需要仓库内容写入权限。离线测试、双架构编译、签名及压缩包校验通过后，工作流生成发布说明，上传通用 ZIP 包和 SHA-256 校验文件。相同提交已有正式发布时会跳过，版本标签指向其他提交时会停止。
+工作流使用内置的 `GITHUB_TOKEN`，需要仓库内容写入权限。离线测试、双架构编译、签名及压缩包校验通过后，工作流生成发布说明，上传两个分架构包、通用包及各自的 SHA-256 校验文件。相同提交已有正式发布时会跳过，版本标签指向其他提交时会停止。
 
 </details>

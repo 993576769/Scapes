@@ -55,11 +55,11 @@ jobs:
         if: steps.version.outputs.tag != ''
         run: make check
 
-      - name: Build and verify universal archive
+      - name: Build and verify arm64, x86_64 and universal archives
         if: steps.version.outputs.tag != ''
         env:
           UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
-        run: make universal
+        run: make release
 
       - name: Publish GitHub Release
         if: steps.version.outputs.tag != ''
@@ -72,6 +72,12 @@ jobs:
           archive="Scapes-$TAG-macOS-universal.zip"
           mv Scapes-universal.zip "$archive"
           shasum -a 256 "$archive" > "$archive.sha256"
-          gh release create "$TAG" "$archive" "$archive.sha256" \
+          files=()
+          for arch in arm64 x86_64 universal; do
+            file="Scapes-$TAG-macOS-$arch.zip"
+            shasum -a 256 -c "$file.sha256"
+            files+=("$file" "$file.sha256")
+          done
+          gh release create "$TAG" "${files[@]}" \
             --target "$GITHUB_SHA" --title "Scapes $TAG" --generate-notes \
-            --notes "macOS 14+ · Apple Silicon & Intel · Ad hoc signed, not notarized."
+            --notes "macOS 14+ · Apple Silicon (arm64) · Intel (x86_64) · Universal · Ad hoc signed, not notarized."
