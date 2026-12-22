@@ -1,0 +1,10 @@
+.build/
+.swiftpm/
+.DS_Store
+.env
+.env.*
+legacy/
+node_modules/
+dist/
+.vscode/*
+!.vscode/extensions.json

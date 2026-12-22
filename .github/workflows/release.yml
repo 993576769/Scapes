@@ -1,0 +1,77 @@
+name: Release Scapes
+
+on:
+  push:
+    branches: [release]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: scapes-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check version and existing release
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          version=$(plutil -extract CFBundleShortVersionString raw Resources/Info.plist)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Expected a numeric major.minor.patch version"
+            exit 1
+          fi
+          tag="v$version"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "::error::Pushed tag must match $tag in Resources/Info.plist"
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/$tag"; then
+            if [[ "$(git rev-parse "refs/tags/$tag^{commit}")" != "$GITHUB_SHA" ]]; then
+              echo "::error::$tag already points to another commit. Bump CFBundleShortVersionString."
+              exit 1
+            fi
+            if gh release view "$tag" --json isDraft --jq '.isDraft' | grep -qx false; then
+              echo "$tag is already published."
+              exit 0
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      - name: Run offline checks
+        if: steps.version.outputs.tag != ''
+        run: make check
+
+      - name: Build and verify universal archive
+        if: steps.version.outputs.tag != ''
+        env:
+          UNSPLASH_ACCESS_KEY: ${{ secrets.UNSPLASH_ACCESS_KEY }}
+        run: make universal
+
+      - name: Publish GitHub Release
+        if: steps.version.outputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        shell: bash
+        run: |
+          cd .build
+          archive="Scapes-$TAG-macOS-universal.zip"
+          mv Scapes-universal.zip "$archive"
+          shasum -a 256 "$archive" > "$archive.sha256"
+          gh release create "$TAG" "$archive" "$archive.sha256" \
+            --target "$GITHUB_SHA" --title "Scapes $TAG" --generate-notes \
+            --notes "macOS 14+ · Apple Silicon & Intel · Ad hoc signed, not notarized."
